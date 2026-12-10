@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estacionamento</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <header class="topo">
+    <div class="container topo__conteudo">
+      <h1 class="topo__titulo">Estacionamento</h1>
+      <!-- JS: grave a quantidade em #total-carros e o rótulo em #total-rotulo:
+           exatamente 1 -> "veículo"; 0 ou 2 ou mais -> "veículos". -->
+      <p class="topo__total">
+        <strong id="total-carros">0</strong> <span id="total-rotulo">veículos</span> no pátio
+      </p>
+    </div>
+  </header>
+
+  <!-- Mensagens de sucesso/erro.
+       JS: remova o atributo "hidden", troque a classe mensagem--sucesso / mensagem--erro
+       e escreva o texto em #mensagem-texto. -->
+  <div id="mensagem" class="mensagem" role="status" aria-live="polite" hidden>
+    <span id="mensagem-texto" class="mensagem__texto"></span>
+    <button type="button" id="mensagem-fechar" class="mensagem__fechar" aria-label="Fechar mensagem">&times;</button>
+  </div>
+
+  <main class="container layout">
+
+    <!-- ===== FORMULÁRIO DE CADASTRO (a edição acontece no popup #dialogo-edicao) ===== -->
+    <section class="painel painel--form" aria-labelledby="form-titulo">
+      <form id="form-carro" autocomplete="off">
+        <h2 id="form-titulo" class="painel__titulo">Cadastrar veículo</h2>
+
+        <div class="campo">
+          <label for="placa">Placa</label>
+          <input type="text" id="placa" name="placa" required
+                 minlength="7" maxlength="7" pattern="[A-Za-z0-9]{7}"
+                 placeholder="ABC1D23" spellcheck="false"
+                 aria-describedby="ajuda-placa erro-placa">
+          <small id="ajuda-placa" class="campo__ajuda">7 letras ou números, sem hífen.</small>
+          <small id="erro-placa" class="campo__erro" hidden></small>
+        </div>
+
+        <div class="campo">
+          <label for="cor">Cor <span class="opcional">(opcional)</span></label>
+          <input type="text" id="cor" name="cor" maxlength="20" placeholder="Ex.: Prata">
+        </div>
+
+        <div class="campo">
+          <label for="descricao">Descrição <span class="opcional">(opcional)</span></label>
+          <input type="text" id="descricao" name="descricao" maxlength="100" placeholder="Ex.: Hatch, vaga do bloco B">
+        </div>
+
+        <div class="form__acoes">
+          <button type="submit" id="btn-salvar" class="btn btn--primario">Cadastrar veículo</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== LISTAGEM ===== -->
+    <section class="painel painel--lista" aria-labelledby="lista-titulo">
+      <h2 id="lista-titulo" class="painel__titulo">Veículos cadastrados</h2>
+
+      <!-- Estados da lista. Apenas um deve estar visível por vez (use o atributo "hidden"). -->
+      <p id="estado-carregando" class="estado">Carregando veículos…</p>
+      <p id="estado-vazio" class="estado" hidden>Nenhum veículo cadastrado. Use o formulário para adicionar o primeiro.</p>
+
+      <div class="tabela-area">
+        <table id="tabela-carros" hidden>
+          <thead>
+            <tr>
+              <th scope="col" class="col-placa">Placa</th>
+              <th scope="col" class="col-cor">Cor</th>
+              <th scope="col" class="col-descricao">Descrição</th>
+              <th scope="col" class="col-acoes">Ações</th>
+            </tr>
+          </thead>
+          <!-- JS: insira as linhas aqui (use o <template> abaixo) -->
+          <tbody id="lista-carros"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modelo de linha da tabela. JS: document.getElementById('template-linha').content.cloneNode(true)
+       e preencha .js-placa, .js-cor, .js-descricao. Guarde a placa em data-placa nos dois botões. -->
+  <template id="template-linha">
+    <tr class="linha-carro">
+      <td data-label="Placa" class="col-placa"><span class="placa js-placa"></span></td>
+      <td data-label="Cor" class="col-cor js-cor"></td>
+      <td data-label="Descrição" class="col-descricao js-descricao"></td>
+      <td data-label="Ações" class="col-acoes">
+        <button type="button" class="btn btn--pequeno btn--neutro btn-editar">Editar</button>
+        <button type="button" class="btn btn--pequeno btn--perigo btn-excluir">Excluir</button>
+      </td>
+    </tr>
+  </template>
+
+  <!-- Popup de edição. JS: preencher os campos, #dialogo-edicao.showModal() e, ao salvar com sucesso, .close().
+       Erros da API devem ir em #edicao-erro (dentro do popup), pois #mensagem fica atrás do popup aberto. -->
+  <dialog id="dialogo-edicao" class="dialogo dialogo--edicao" aria-labelledby="edicao-titulo">
+    <div class="dialogo__topo">
+      <h2 id="edicao-titulo" class="dialogo__titulo">Editar veículo</h2>
+      <button type="button" id="edicao-fechar" class="dialogo__fechar" aria-label="Fechar edição">&times;</button>
+    </div>
+
+    <form id="form-edicao" autocomplete="off">
+      <div class="campo">
+        <label for="edicao-placa">Placa</label>
+        <input type="text" id="edicao-placa" name="placa" readonly>
+        <small class="campo__ajuda">A placa não pode ser alterada.</small>
+      </div>
+
+      <div class="campo">
+        <label for="edicao-cor">Cor <span class="opcional">(opcional)</span></label>
+        <input type="text" id="edicao-cor" name="cor" maxlength="20">
+      </div>
+
+      <div class="campo">
+        <label for="edicao-descricao">Descrição <span class="opcional">(opcional)</span></label>
+        <input type="text" id="edicao-descricao" name="descricao" maxlength="100">
+      </div>
+
+      <p id="edicao-erro" class="dialogo__erro" role="alert" hidden></p>
+
+      <div class="dialogo__acoes">
+        <button type="button" id="btn-cancelar-edicao" class="btn btn--neutro">Cancelar</button>
+        <button type="submit" id="btn-salvar-edicao" class="btn btn--primario">Salvar alterações</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmação de exclusão. JS: #dialogo-exclusao.showModal() / .close() -->
+  <dialog id="dialogo-exclusao" class="dialogo" aria-labelledby="dialogo-titulo">
+    <h2 id="dialogo-titulo" class="dialogo__titulo">Excluir veículo?</h2>
+    <p>O veículo de placa <strong id="exclusao-placa"></strong> será removido. Esta ação não pode ser desfeita.</p>
+    <div class="dialogo__acoes">
+      <button type="button" id="btn-cancelar-exclusao" class="btn btn--neutro">Manter veículo</button>
+      <button type="button" id="btn-confirmar-exclusao" class="btn btn--perigo-solido">Excluir veículo</button>
+    </div>
+  </dialog>
+
+</body>
+</html>
