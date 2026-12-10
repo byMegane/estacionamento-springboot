@@ -173,45 +173,75 @@ O projeto utiliza uma arquitetura dividida em camadas:
 
 ---------------------------------------------
 
-anotações:
+## Arquitetura do Backend
 
-- Model (Carro): representa os dados de um carro.
-- Repository (CarroRepository): permite acessar o banco de dados.
-- Service (CarroService): organiza o que o sistema deve fazer com esses dados.
+O backend utiliza a arquitetura em camadas para organizar as responsabilidades da aplicação.
 
-## Service: 
+### Model (Carro)
+Representa os dados de um carro, definindo os atributos que serão utilizados pelo sistema.
 
-@Service - Informa ao Spring que essa classe é um componente responsável pela lógica de negócio da aplicação.
+### Repository (CarroRepository)
+Responsável pelo acesso ao banco de dados, permitindo realizar consultas, inserções, atualizações e exclusões.
 
-@Autowired - Permite que o Spring forneça automaticamente uma instância de outra classe ou interface que precisamos utilizar.
+### Service (CarroService)
+Organiza as operações e regras de negócio da aplicação, utilizando o Repository para manipular os dados.
 
-No caso, queremos utilizar o CarroRepository dentro do CarroService
+---
 
------------------------------------------
+## Service — CarroService
 
-no arquivo service, conseguimos construir o CRUD pelos metodos:
+O Service utiliza anotações do Spring para gerenciar seus componentes e dependências.
 
-listarTodos()	  |  READ
-buscarPorPlaca()  |  READ
-cadastrar()	      |  CREATE
-atualizar()	      |  UPDATE
-excluir()	      |  DELETE
+| Anotação | Função |
+|---|---|
+| `@Service` | Informa ao Spring que a classe é um componente responsável pela lógica de negócio da aplicação. |
+| `@Autowired` | Permite que o Spring injete automaticamente uma dependência necessária na classe. |
 
-## CONTROLLER
+**Exemplo:** utilizamos o `CarroRepository` dentro do `CarroService` para acessar o banco de dados e executar as operações necessárias.
 
-(tabela)
+### Operações CRUD
 
-Anotação	        Função
-@RestController - Indica que a classe recebe requisições e retorna respostas, normalmente em JSON.
-@RequestMapping	- Define o endereço-base das rotas.
-@GetMapping	- Recebe requisições GET (consultas).
-@PostMapping - Recebe requisições POST (cadastros).
+No arquivo `CarroService`, implementamos os métodos responsáveis pelo CRUD:
 
-(tabela)
+| Método | Operação | Função |
+|---|---|---|
+| `listarTodos()` | READ | Lista todos os carros cadastrados. |
+| `buscarPorPlaca()` | READ | Busca um carro pela placa. |
+| `cadastrar()` | CREATE | Cadastra um novo carro. |
+| `atualizar()` | UPDATE | Atualiza os dados de um carro. |
+| `excluir()` | DELETE | Exclui um carro. |
 
-@GetMapping	Consultar
-@PostMapping	Cadastrar
-@PutMapping	Atualizar
-@DeleteMapping	Excluir
-@PathVariable	Receber valor da URL
-@RequestBody	Receber dados do corpo da requisição
+---
+
+## Controller — CarroController
+
+O Controller é responsável por receber as requisições HTTP, chamar os métodos do Service e retornar as respostas ao cliente, normalmente em formato JSON.
+
+### Anotações do Spring
+
+| Anotação | Função |
+|---|---|
+| `@RestController` | Indica que a classe recebe requisições e retorna respostas, normalmente em JSON. |
+| `@RequestMapping` | Define o endereço-base das rotas da API. |
+| `@GetMapping` | Mapeia requisições HTTP GET. |
+| `@PostMapping` | Mapeia requisições HTTP POST. |
+| `@PutMapping` | Mapeia requisições HTTP PUT. |
+| `@DeleteMapping` | Mapeia requisições HTTP DELETE. |
+| `@PathVariable` | Recebe valores informados diretamente na URL. |
+| `@RequestBody` | Recebe os dados enviados no corpo da requisição. |
+
+### Métodos HTTP utilizados
+
+| Método HTTP | Operação CRUD | Finalidade |
+|---|---|---|
+| `GET` | READ | Consultar registros. |
+| `POST` | CREATE | Cadastrar registros. |
+| `PUT` | UPDATE | Atualizar registros. |
+| `DELETE` | DELETE | Excluir registros. |
+
+### Resumo do funcionamento
+
+1. O **Controller** recebe a requisição enviada pelo frontend.
+2. O **Service** executa a lógica necessária.
+3. O **Repository** acessa o banco de dados.
+4. O resultado retorna ao Controller, que envia a resposta ao frontend.
