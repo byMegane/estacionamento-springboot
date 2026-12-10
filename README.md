@@ -173,6 +173,8 @@ O projeto utiliza uma arquitetura dividida em camadas:
 
 ---------------------------------------------
 
+##Anotações:
+
 ## Arquitetura do Backend
 
 O backend utiliza a arquitetura em camadas para organizar as responsabilidades da aplicação.
