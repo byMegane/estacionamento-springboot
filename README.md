@@ -1,5 +1,13 @@
 # estacionamento-springboot
 
+GRUPO COMPOSTO POR:
+
+- Rodrigo Mateus Alvarenga Silva
+- Lhorrany Cerqueira
+- Rafael Ramos
+- Matheus Minami Pacheco
+- Nycollas Carneiro
+
 # Estacionamento — Spring Boot
 
 Sistema de gerenciamento de estacionamento desenvolvido em Java com Spring Boot e MySQL.
